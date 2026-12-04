@@ -1,3 +1,4 @@
+# TESTE COM TK v0
 import requests
 # TKinter - Biblioteca para recursos de Interfaces Gráficas
 from tkinter import *
