@@ -3,6 +3,7 @@
 # E a janela do lado direito, que terá as 3 abas com recursos
 
 import customtkinter as ctk
+import time
 
 ctk.set_appearance_mode("Dark")
 ctk.set_default_color_theme("blue") # Tudo minusculo
@@ -55,14 +56,21 @@ class Aplicativo(ctk.CTk):
         self.titulo = ctk.CTkLabel(self.barra_lateral,
                                    text="Meu App",
                                    font=ctk.CTkFont(size=24,weight="bold"))
-        self.titulo.pack(pady=(30,10),padx=(20,20))
+        self.titulo.pack(pady=(30,5),padx=(20,20))
+
+        # Subtitulo vazio (Será onde vai ficar o Admin, determinado na função lá embaixo)
+        self.subtitulo = ctk.CTkLabel(self.barra_lateral,
+                                   text="")
+        self.subtitulo.pack(pady=(0,5))
 
         self.botao = ctk.CTkButton(self.barra_lateral,
-                                   text="Dashboard Principal")
+                                   text="Dashboard Principal",
+                                   command=self.ir_para_dashboard)
         self.botao.pack(padx=(20,20))
 
         self.switch_mododark = ctk.CTkSwitch(self.barra_lateral,
-                                             text="Modo Escuro")
+                                             text="Modo Escuro",
+                                             command=self.mudar_modo_dark)
         self.switch_mododark.pack(pady=(10,10),side="bottom") # Side é a orientação, que por padrão vem top
         self.switch_mododark.select() # Por padrão o modo escuro
 
@@ -92,7 +100,11 @@ class Aplicativo(ctk.CTk):
         self.checkbox_notificacoes.pack(pady=(20,20))
 
         # Botão salvar perfil
-        self.botao_salvar_perfil = ctk.CTkButton(self.aba_perfil,text="Salvar perfil",fg_color="green",hover_color="darkgreen")
+        self.botao_salvar_perfil = ctk.CTkButton(self.aba_perfil,
+                                                 text="Salvar perfil",
+                                                 fg_color="green",
+                                                 hover_color="darkgreen",
+                                                 command=self.salvar_perfil)
 
         self.botao_salvar_perfil.pack(pady=(20,20))
 
@@ -104,7 +116,8 @@ class Aplicativo(ctk.CTk):
         self.label_idiomas.pack(pady=(20,5))
 
         # Menu idiomas
-        self.menu_idiomas = ctk.CTkOptionMenu(self.aba_preferencias,values=["Português","Inglês","Espanhol"])
+        self.menu_idiomas = ctk.CTkOptionMenu(self.aba_preferencias,values=["Português","Inglês","Espanhol"],
+                                              command=self.atualizar_linguagem)
         self.menu_idiomas.pack(pady=(0,20))
 
         # Label
@@ -112,7 +125,7 @@ class Aplicativo(ctk.CTk):
         self.label_volume.pack(pady=(0,5))
 
         # Slider
-        self.slider_volume = ctk.CTkSlider(self.aba_preferencias,from_=0,to=100)
+        self.slider_volume = ctk.CTkSlider(self.aba_preferencias,from_=0,to=100,command=self.atualizar_volume)
         self.slider_volume.set(50)
         self.slider_volume.pack()
 
@@ -133,8 +146,52 @@ class Aplicativo(ctk.CTk):
         self.barra_progresso.set(0)
 
         # Botao embaixo
-        self.botao_progresso = ctk.CTkButton(self.aba_sistema,text="Iniciar Carregamento")
+        self.botao_progresso = ctk.CTkButton(self.aba_sistema,text="Iniciar Carregamento",command=self.carregar)
         self.botao_progresso.pack(pady=(20,20))
+
+    # CRIANDO AS FUNÇÕES
+    # Aba Lateral
+    def ir_para_dashboard(self):
+        self.janela_abas.set("Dashboard")
+
+    def mudar_modo_dark(self):
+        if self.switch_mododark.get() == 1:
+            ctk.set_appearance_mode("Dark")
+        else:
+            ctk.set_appearance_mode("System")
+
+    # Aba preferencias
+    def salvar_perfil(self):
+        # Vai pegar o que preenchermos na aba preferencias e exibir uma mensagem
+        nome = self.campo_nome.get()
+        nivel = ""
+        if self.nivel_usuario.get() == 2:
+            nivel = "Admin"
+        else:
+            nivel = "Básico"
+        receber_notificacoes = self.checkbox_notificacoes.get()
+        print("Nome", nome)
+        print("Nível", nivel)
+        print("Receber notificações", receber_notificacoes)
+        # Vai editar o subtitulo da aba lateral
+        self.subtitulo.configure(text=nivel)
+
+    # Aba Sistema
+    def atualizar_volume(self, novo_valor_volume):
+        # tem um parametro a mais pois o tipo Slider já retorna um valor
+        self.label_valor_volume.configure(text=f"{int(novo_valor_volume)}%")
+
+    def atualizar_linguagem(self,novoidioma):
+        print(novoidioma)
+
+    # Aba Dashboard
+    def carregar(self):
+        for i in range(100):
+            # Metodo preguiçoso
+            time.sleep(0.01)
+            self.barra_progresso.set((i+1)/100)
+            # Update para atualizar a interface
+            self.update()
 
 janela = Aplicativo()
 janela.mainloop()
